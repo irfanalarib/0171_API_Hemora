@@ -97,7 +97,7 @@ Logout dilakukan di aplikasi dengan menghapus token dari perangkat.
 | GET | `/permintaan/{id}` | Detail permintaan | Admin, Pemohon pemilik |
 | POST | `/permintaan` | Buat permintaan dengan surat pengantar | Pemohon |
 | PUT | `/permintaan/{id}` | Ubah permintaan (hanya status `menunggu`) | Pemohon pemilik |
-| DELETE | `/permintaan/{id}` | Hapus permintaan | Pemohon pemilik, Admin |
+| DELETE | `/permintaan/{id}` | Hapus permintaan (Pemohon: status `menunggu`; Admin: status `ditolak`) | Pemohon pemilik, Admin |
 | PUT | `/permintaan/{id}/setujui` | Setujui sesuai stok tersedia | Admin |
 | PUT | `/permintaan/{id}/tolak` | Tolak permintaan | Admin |
 | PUT | `/permintaan/{id}/terpenuhi` | Tandai terpenuhi | Admin |
@@ -186,7 +186,7 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 
 ### Minggu 2 (23 November 2026 – 29 November 2026)
 
-- **Inisialisasi Repositori** (`isi hash commit`): Pembuatan repositori dan README berisi rancangan endpoint, aturan bisnis, dan struktur basis data.
+- **Inisialisasi Repositori** (`4ccfeff`): Pembuatan repositori dan README berisi rancangan endpoint, aturan bisnis, dan struktur basis data.
 
 ## 10. Rencana Pengerjaan
 

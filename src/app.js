@@ -1,6 +1,8 @@
 require('dotenv').config();
 const express = require('express');
 const pool = require('./config/db');
+const authRoutes = require('./routes/auth.routes');
+const profilRoutes = require('./routes/profil.routes');
 
 const app = express();
 app.use(express.json());
@@ -12,6 +14,24 @@ app.get('/api/health', async (req, res) => {
   } catch (err) {
     res.status(500).json({ status: 'error', database: 'gagal terhubung', pesan: err.message });
   }
+});
+
+app.use('/api/auth', authRoutes);
+app.use('/api/profil', profilRoutes);
+
+// Endpoint yang tidak terdaftar
+app.use((req, res) => {
+  res.status(404).json({ pesan: 'Endpoint tidak ditemukan' });
+});
+
+// Penanganan error global: server tidak crash, aplikasi menerima pesan
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ pesan: 'Format JSON tidak valid' });
+  }
+  console.error(err);
+  res.status(500).json({ pesan: 'Terjadi kesalahan pada server' });
 });
 
 const PORT = process.env.PORT || 3000;

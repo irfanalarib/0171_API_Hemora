@@ -7,6 +7,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
+  // DATE dan DATETIME dikembalikan sebagai teks apa adanya ("2026-12-06"),
+  // bukan objek Date, agar tanggal tidak bergeser karena zona waktu.
+  dateStrings: true,
 });
 
 module.exports = pool;

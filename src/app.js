@@ -4,10 +4,12 @@ const pool = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
 const profilRoutes = require('./routes/profil.routes');
 const stokRoutes = require('./routes/stok.routes');
+const pendonorRoutes = require('./routes/pendonor.routes');
 
 const app = express();
 app.use(express.json());
 
+// Cek koneksi server dan database
 app.get('/api/health', async (req, res) => {
   try {
     await pool.query('SELECT 1');
@@ -20,13 +22,14 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
 app.use('/api/stok', stokRoutes);
+app.use('/api/pendonor', pendonorRoutes);
 
 // Endpoint yang tidak terdaftar
 app.use((req, res) => {
   res.status(404).json({ pesan: 'Endpoint tidak ditemukan' });
 });
 
-// Penanganan error global: server tidak crash, aplikasi menerima pesan
+// Penanganan error global
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   if (err.type === 'entity.parse.failed') {

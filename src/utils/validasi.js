@@ -1,7 +1,7 @@
 const GOLONGAN_DARAH = ['A', 'B', 'AB', 'O'];
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Nama: huruf (termasuk huruf beraksen), spasi, titik, dan apostrof.
+// Nama: huruf (termasuk huruf beraksen), spasi, titik, dan apostrof
 const REGEX_NAMA = /^[\p{L} .']+$/u;
 
 // Nomor telepon: diawali 08, total 10 sampai 13 angka
@@ -36,6 +36,14 @@ function sandiValid(sandi) {
     !/\s/.test(sandi);
 }
 
+// true jika nilai berupa bilangan bulat 0 atau lebih (REQ-34: stok tidak pernah minus)
+// Batas atas mengikuti INT UNSIGNED di MySQL
+function bilanganValid(nilai) {
+  if (kosong(nilai)) return false;
+  const angka = Number(nilai);
+  return Number.isInteger(angka) && angka >= 0 && angka <= 4294967295;
+}
+
 module.exports = {
   GOLONGAN_DARAH,
   REGEX_EMAIL,
@@ -44,4 +52,5 @@ module.exports = {
   kosong,
   namaValid,
   sandiValid,
+  bilanganValid,
 };

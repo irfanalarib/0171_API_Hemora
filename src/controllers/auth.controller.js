@@ -1,6 +1,14 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
-const { GOLONGAN_DARAH, REGEX_EMAIL, kosong } = require('../utils/validasi');
+const {
+  GOLONGAN_DARAH,
+  REGEX_EMAIL,
+  REGEX_TELEPON,
+  BATAS,
+  kosong,
+  namaValid,
+  sandiValid,
+} = require('../utils/validasi');
 const { cariAkunByEmail, cariAkunById } = require('../utils/pengguna');
 const {
   buatAccessToken,
@@ -34,18 +42,21 @@ async function register(req, res, next) {
     const sandi = String(kata_sandi);
     const golongan = kosong(golongan_darah) ? null : String(golongan_darah).trim().toUpperCase();
 
-    // REQ-3: format dan panjang data (panjang mengikuti Kamus Data)
-    if (!REGEX_EMAIL.test(emailBersih)) {
+    // REQ-3: format dan panjang data (aturan sama dengan aplikasi Android)
+    if (!namaValid(nama)) {
+      return res.status(400).json({ pesan: 'Nama hanya boleh berisi huruf, spasi, titik, atau apostrof (minimal 3 karakter)' });
+    }
+    if (emailBersih.length > BATAS.EMAIL_MAX || !REGEX_EMAIL.test(emailBersih)) {
       return res.status(400).json({ pesan: 'Format email tidak valid' });
     }
-    if (sandi.length < 8) {
+    if (!sandiValid(sandi)) {
       return res.status(400).json({ pesan: 'Kata sandi minimal 8 karakter' });
+    }
+    if (!REGEX_TELEPON.test(telepon)) {
+      return res.status(400).json({ pesan: 'Nomor telepon harus diawali 08 dan berisi 10-13 angka' });
     }
     if (golongan !== null && !GOLONGAN_DARAH.includes(golongan)) {
       return res.status(400).json({ pesan: 'Golongan darah harus A, B, AB, atau O' });
-    }
-    if (nama.length > 120 || emailBersih.length > 120 || telepon.length > 20) {
-      return res.status(400).json({ pesan: 'Panjang data melebihi batas' });
     }
 
     // REQ-4: email unik di tabel admin, pendonor, dan pemohon

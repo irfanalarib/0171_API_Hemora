@@ -3,6 +3,7 @@ const express = require('express');
 const pool = require('./config/db');
 const authRoutes = require('./routes/auth.routes');
 const profilRoutes = require('./routes/profil.routes');
+const stokRoutes = require('./routes/stok.routes');
 
 const app = express();
 app.use(express.json());
@@ -18,6 +19,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/profil', profilRoutes);
+app.use('/api/stok', stokRoutes);
 
 // Endpoint yang tidak terdaftar
 app.use((req, res) => {

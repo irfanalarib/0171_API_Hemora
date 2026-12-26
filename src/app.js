@@ -7,6 +7,7 @@ const stokRoutes = require('./routes/stok.routes');
 const pendonorRoutes = require('./routes/pendonor.routes');
 const permintaanRoutes = require('./routes/permintaan.routes');
 const riwayatRoutes = require('./routes/riwayat.routes');
+const jadwalRoutes = require('./routes/jadwal.routes');
 
 const app = express();
 app.use(express.json());
@@ -27,6 +28,7 @@ app.use('/api/stok', stokRoutes);
 app.use('/api/pendonor', pendonorRoutes);
 app.use('/api/permintaan', permintaanRoutes);
 app.use('/api/riwayat', riwayatRoutes);
+app.use('/api/jadwal', jadwalRoutes);
 
 // Endpoint yang tidak terdaftar
 app.use((req, res) => {

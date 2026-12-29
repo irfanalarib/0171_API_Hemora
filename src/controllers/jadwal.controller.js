@@ -85,13 +85,14 @@ async function cekPendonor(idPendonor, tanggal) {
   return null;
 }
 
-// GET /api/jadwal?cari=&status=  (UC-06, UC-16): jadwal mendatang tampil lebih dulu
+// GET /api/jadwal?cari=&status=  (UC-06, UC-16): jadwal mendatang tampil lebih dulu.
+// Pendonor hanya melihat jadwal kegiatan berstatus 'aktif' dan jadwal pribadi miliknya (REQ-66)
 async function daftarJadwal(req, res, next) {
   try {
     const kondisi = [];
     const nilai = [];
     if (req.pengguna.peran === 'pendonor') {
-      kondisi.push('(j.id_pendonor IS NULL OR j.id_pendonor = ?)');
+      kondisi.push("((j.id_pendonor IS NULL AND j.status_jadwal = 'aktif') OR j.id_pendonor = ?)");
       nilai.push(req.pengguna.id);
     }
     if (!kosong(req.query.cari)) {

@@ -8,7 +8,7 @@
 | Pembuat | Muhamad Irfan Al Arib (20240140171) |
 | Platform | Node.js + Express, MySQL |
 | Repositori Mobile | [0171_Hemora](https://github.com/irfanalarib/0171_Hemora) |
-| Status | Implementasi berjalan: autentikasi, profil, stok darah, dan data pendonor selesai |
+| Status | Seluruh endpoint untuk use case UC-01 sampai UC-17 sudah diimplementasikan dan diuji melalui aplikasi Android |
 
 ---
 
@@ -93,34 +93,36 @@ Logout dilakukan di aplikasi dengan menghapus token dari perangkat.
 
 | Method | Endpoint | Keterangan | Peran | Status |
 |---|---|---|---|---|
-| GET | `/permintaan?q=&status=` | Lihat dan cari permintaan | Admin (semua), Pemohon (miliknya) | ⏳ |
-| GET | `/permintaan/aktif?q=` | Lihat dan cari permintaan aktif | Pendonor | ⏳ |
-| GET | `/permintaan/{id}` | Detail permintaan | Admin, Pemohon pemilik | ⏳ |
-| POST | `/permintaan` | Buat permintaan dengan surat pengantar | Pemohon | ⏳ |
-| PUT | `/permintaan/{id}` | Ubah permintaan (hanya status `menunggu`) | Pemohon pemilik | ⏳ |
-| DELETE | `/permintaan/{id}` | Hapus permintaan (Pemohon: status `menunggu`; Admin: status `ditolak`) | Pemohon pemilik, Admin | ⏳ |
-| PUT | `/permintaan/{id}/setujui` | Setujui sesuai stok tersedia | Admin | ⏳ |
-| PUT | `/permintaan/{id}/tolak` | Tolak permintaan | Admin | ⏳ |
-| PUT | `/permintaan/{id}/terpenuhi` | Tandai terpenuhi | Admin | ⏳ |
-| GET | `/permintaan/{id}/surat` | Unduh surat pengantar | Admin, Pemohon pemilik | ⏳ |
+| GET | `/permintaan?cari=&status=` | Lihat dan cari permintaan | Admin (semua), Pemohon (miliknya) | ✅ |
+| GET | `/permintaan/aktif?cari=` | Lihat dan cari permintaan aktif tanpa data pribadi Pemohon | Pendonor | ✅ |
+| GET | `/permintaan/{id}` | Detail permintaan | Admin, Pemohon pemilik | ✅ |
+| POST | `/permintaan` | Buat permintaan dengan surat pengantar (multipart) | Pemohon | ✅ |
+| PUT | `/permintaan/{id}` | Ubah permintaan dan ganti surat (hanya status `menunggu`) | Pemohon pemilik | ✅ |
+| DELETE | `/permintaan/{id}` | Hapus permintaan (Pemohon: status `menunggu`; Admin: status `ditolak`) | Pemohon pemilik, Admin | ✅ |
+| PUT | `/permintaan/{id}/setujui` | Setujui sesuai stok tersedia | Admin | ✅ |
+| PUT | `/permintaan/{id}/tolak` | Tolak permintaan | Admin | ✅ |
+| PUT | `/permintaan/{id}/terpenuhi` | Tandai terpenuhi | Admin | ✅ |
+| GET | `/permintaan/{id}/surat` | Unduh surat pengantar | Admin, Pemohon pemilik | ✅ |
 
 ### Jadwal Donor
 
 | Method | Endpoint | Keterangan | Peran | Status |
 |---|---|---|---|---|
-| GET | `/jadwal?q=` | Lihat dan cari jadwal | Admin, Pendonor | ⏳ |
-| POST | `/jadwal` | Buat jadwal kegiatan (Admin) atau jadwal pribadi (Pendonor) | Admin, Pendonor | ⏳ |
-| PUT | `/jadwal/{id}` | Ubah jadwal dan status | Admin | ⏳ |
-| DELETE | `/jadwal/{id}` | Hapus jadwal | Admin | ⏳ |
+| GET | `/jadwal?cari=&status=` | Lihat dan cari jadwal kegiatan dan jadwal pribadi | Admin, Pendonor | ✅ |
+| GET | `/jadwal/{id}` | Detail jadwal | Admin, Pendonor | ✅ |
+| POST | `/jadwal` | Buat jadwal kegiatan (Admin) atau jadwal pribadi (Pendonor terverifikasi, setelah jeda 60 hari) | Admin, Pendonor | ✅ |
+| PUT | `/jadwal/{id}` | Ubah jadwal kegiatan (Admin) atau jadwal pribadi miliknya (Pendonor) | Admin, Pendonor | ✅ |
+| DELETE | `/jadwal/{id}` | Hapus jadwal kegiatan (Admin) atau jadwal pribadi miliknya (Pendonor) | Admin, Pendonor | ✅ |
 
 ### Riwayat Donor
 
 | Method | Endpoint | Keterangan | Peran | Status |
 |---|---|---|---|---|
-| GET | `/riwayat?q=` | Lihat dan cari riwayat | Admin (semua), Pendonor (miliknya) | ⏳ |
-| POST | `/riwayat` | Catat hasil donor | Admin | ⏳ |
-| PUT | `/riwayat/{id}` | Ubah riwayat | Admin | ⏳ |
-| DELETE | `/riwayat/{id}` | Hapus riwayat | Admin | ⏳ |
+| GET | `/riwayat?cari=&status=` | Lihat dan cari riwayat | Admin (semua), Pendonor (miliknya) | ✅ |
+| GET | `/riwayat/{id}` | Detail riwayat | Admin, Pendonor pemilik | ✅ |
+| POST | `/riwayat` | Catat hasil donor | Admin | ✅ |
+| PUT | `/riwayat/{id}` | Ubah riwayat | Admin | ✅ |
+| DELETE | `/riwayat/{id}` | Hapus riwayat | Admin | ✅ |
 
 ## 5. Aturan Bisnis di Server
 
@@ -152,15 +154,15 @@ Detail tipe data dan relasi ada di Kamus Data dan ERD pada SRS (repositori Mobil
 0171_API_Hemora/
 ├── src/
 │   ├── config/         # db.js: koneksi pool MySQL
-│   ├── middleware/     # auth.js: verifikasi token dan cek peran
-│   ├── controllers/    # auth, profil, stok, pendonor
+│   ├── middleware/     # Verifikasi token, cek peran, dan unggah surat (multer)
+│   ├── controllers/    # auth, profil, stok, pendonor, permintaan, jadwal, riwayat
 │   ├── routes/         # Definisi endpoint per fitur
-│   ├── utils/          # token, pencarian akun, validasi input
+│   ├── utils/          # berkas, pengguna, token, validasi
 │   └── app.js          # Entry point
 ├── database/
 │   ├── hemora.sql      # Skema 7 tabel
 │   └── seed_admin.sql  # Akun Admin awal
-├── uploads/            # File surat pengantar (tidak di-commit)
+├── uploads/surat/      # File surat pengantar (tidak di-commit)
 ├── .env.example
 ├── package.json
 └── README.md
@@ -219,6 +221,17 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 - **Validasi Input Autentikasi** (`f230e4c`, `181b7a0`): Validasi nama, nomor telepon, kata sandi, dan batas panjang isian pada register, disamakan dengan aplikasi Android.
 - **CRUDS Stok Darah** (`ae77ddc`–`8c74a6c`): `GET/POST/PUT/DELETE /stok` dengan pencarian golongan darah, penanda stok menipis, satu stok per golongan (409), dan hak akses Admin.
 - **CRUDS Data Pendonor dan Verifikasi** (`794a5cb`–`82968a0`): `GET/POST/PUT/DELETE /pendonor` dengan pencarian dan filter, `PUT /pendonor/{id}/verifikasi` hanya dari status menunggu, serta penolakan hapus jika masih dirujuk (409).
+- **Dokumentasi Progress** (`ecd5199`): Pelengkapan progress Minggu 3 sampai 5 dan status fitur di README.
+- **CRUDS Permintaan Darah dan Surat Pengantar** (`319eedf`–`599c52f`): Utilitas path dan hapus file surat, middleware `unggahSurat` dengan multer, daftar, permintaan aktif, detail, dan unduh surat, serta buat, ubah, hapus, setujui sesuai stok, tolak, dan tandai terpenuhi.
+
+### Minggu 6 (21 Desember 2026 – 27 Desember 2026)
+
+- **CRUDS Riwayat Donor** (`c36e7fc`–`0f07349`): Validasi tanggal, controller riwayat dengan transaksi stok dan pemeriksaan jeda 60 hari, route riwayat, dan pendaftaran route di `app.js`.
+- **CRUDS Jadwal Donor** (`40cde42`–`6e07149`): Controller jadwal kegiatan (Admin) dan jadwal pribadi (Pendonor) dengan pemeriksaan verifikasi dan jeda, route jadwal, dan pendaftaran route di `app.js`.
+
+### Minggu 7 (28 Desember 2026 – 29 Desember 2026)
+
+- **Pengujian dan README Final** (`-`): Pengujian seluruh endpoint melalui aplikasi Android (termasuk refresh token otomatis), serta pembaruan status endpoint dan progress di README.
 
 ## 10. Rencana Pengerjaan
 
@@ -234,10 +247,10 @@ Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
 | 6 | Endpoint profil | 1 | 4 | ✅ |
 | 7 | CRUDS Data Pendonor dan verifikasi | 3 | 4 | ✅ |
 | 8 | CRUDS Stok Darah | 2 | 4 | ✅ |
-| 9 | CRUDS Permintaan Darah dan unggah surat | 3 | 5 | ⏳ |
-| 10 | Persetujuan permintaan (transaksi dan penguncian baris) | 2 | 5 | ⏳ |
-| 11 | CRUDS Jadwal Donor dan pemeriksaan jeda | 2 | 5 | ⏳ |
-| 12 | CRUDS Riwayat Donor dan transaksi stok | 3 | 6 | ⏳ |
-| 13 | Unduh surat pengantar dengan hak akses | 1 | 6 | ⏳ |
-| 14 | Pengujian endpoint dan perbaikan bug | 1 | 6 | ⏳ |
-| 15 | README final: daftar endpoint dan cara menjalankan | 1 | 7 | ⏳ |
+| 9 | CRUDS Permintaan Darah dan unggah surat | 3 | 5 | ✅ |
+| 10 | Persetujuan permintaan (transaksi dan penguncian baris) | 2 | 5 | ✅ |
+| 11 | CRUDS Jadwal Donor dan pemeriksaan jeda | 2 | 5 | ✅ |
+| 12 | CRUDS Riwayat Donor dan transaksi stok | 3 | 6 | ✅ |
+| 13 | Unduh surat pengantar dengan hak akses | 1 | 6 | ✅ |
+| 14 | Pengujian endpoint dan perbaikan bug | 1 | 6 | ✅ (diuji melalui aplikasi Android) |
+| 15 | README final: daftar endpoint dan cara menjalankan | 1 | 7 | ✅ |

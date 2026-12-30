@@ -108,7 +108,7 @@ Logout dilakukan di aplikasi dengan menghapus token dari perangkat.
 
 | Method | Endpoint | Keterangan | Peran | Status |
 |---|---|---|---|---|
-| GET | `/jadwal?cari=&status=` | Lihat dan cari jadwal kegiatan dan jadwal pribadi | Admin, Pendonor | ✅ |
+| GET | `/jadwal?cari=&status=` | Lihat dan cari jadwal (Admin: semua; Pendonor: jadwal kegiatan berstatus `aktif` dan jadwal pribadi miliknya) | Admin, Pendonor | ✅ |
 | GET | `/jadwal/{id}` | Detail jadwal | Admin, Pendonor | ✅ |
 | POST | `/jadwal` | Buat jadwal kegiatan (Admin) atau jadwal pribadi (Pendonor terverifikasi, setelah jeda 60 hari) | Admin, Pendonor | ✅ |
 | PUT | `/jadwal/{id}` | Ubah jadwal kegiatan (Admin) atau jadwal pribadi miliknya (Pendonor) | Admin, Pendonor | ✅ |
@@ -130,9 +130,10 @@ Logout dilakukan di aplikasi dengan menghapus token dari perangkat.
 2. **Alur status permintaan:** `menunggu` → `disetujui` / `ditolak`, lalu `disetujui` → `terpenuhi`.
 3. **Riwayat donor:** hasil `berhasil` menambah stok dan memperbarui tanggal donor terakhir dalam satu transaksi. Hasil `gagal` dan `tidak_layak` mencatat jumlah kantong 0. Perubahan atau penghapusan riwayat menyesuaikan stok tanpa membuatnya minus.
 4. **Jeda donor [60 hari]:** diperiksa saat Pendonor membuat jadwal pribadi dan saat Admin mencatat riwayat `berhasil`.
-5. **Verifikasi pendonor:** status hanya dapat diubah Admin dari `menunggu` menjadi `terverifikasi` atau `ditolak`. Hanya Pendonor `terverifikasi` yang dapat membuat jadwal pribadi dan dicatat riwayatnya.
-6. **Stok darah:** satu golongan darah hanya punya satu baris stok, jumlah dan batas minimum harus bilangan bulat 0 atau lebih, dan `terakhir_diperbarui` diisi waktu setiap stok berubah.
-7. **Integritas data:** data yang masih dirujuk tabel lain tidak dapat dihapus (respons 409).
+5. **Visibilitas jadwal (REQ-66):** Pendonor hanya melihat jadwal kegiatan berstatus `aktif` dan jadwal pribadi miliknya. Jadwal kegiatan yang dibatalkan, penuh, atau selesai tidak ditampilkan kepada Pendonor.
+6. **Verifikasi pendonor:** status hanya dapat diubah Admin dari `menunggu` menjadi `terverifikasi` atau `ditolak`. Hanya Pendonor `terverifikasi` yang dapat membuat jadwal pribadi dan dicatat riwayatnya.
+7. **Stok darah:** satu golongan darah hanya punya satu baris stok, jumlah dan batas minimum harus bilangan bulat 0 atau lebih, dan `terakhir_diperbarui` diisi waktu setiap stok berubah.
+8. **Integritas data:** data yang masih dirujuk tabel lain tidak dapat dihapus (respons 409).
 
 ## 6. Struktur Basis Data
 
@@ -187,6 +188,12 @@ JWT_REFRESH_SECRET=
 
 ```
 npm install
+npm run dev
+```
+
+atau tanpa mode pengembangan:
+
+```
 node src/app.js
 ```
 
@@ -231,7 +238,12 @@ Kewajiban pedoman: minimal satu progress per minggu, disertai commit.
 
 ### Minggu 7 (28 Desember 2026 – 29 Desember 2026)
 
-- **Pengujian dan README Final** (`-`): Pengujian seluruh endpoint melalui aplikasi Android (termasuk refresh token otomatis), serta pembaruan status endpoint dan progress di README.
+- **Pengujian dan README Final** (`201b60c`): Pengujian seluruh endpoint melalui aplikasi Android (termasuk refresh token otomatis), serta pembaruan status endpoint dan progress di README.
+
+### Minggu 8 (30 Desember 2026): penyempurnaan setelah batas pengumpulan
+
+- **Perbaikan Visibilitas Jadwal Pendonor** (`47eab36`): Daftar jadwal untuk Pendonor hanya menampilkan jadwal kegiatan berstatus `aktif` dan jadwal pribadi miliknya (REQ-66). Sebelumnya jadwal kegiatan yang dibatalkan masih tampil kepada Pendonor.
+- **Uji Alur Akhir** (`-`): Seluruh endpoint diuji ulang dari database kosong melalui aplikasi Android bersama desain baru, termasuk persetujuan sesuai stok, penolakan riwayat saat stok golongan belum tersedia (REQ-79), pemeriksaan jeda 60 hari, dan penolakan hapus data yang masih dirujuk (409).
 
 ## 10. Rencana Pengerjaan
 
@@ -252,5 +264,5 @@ Keterangan: ⏳ Belum dikerjakan · 🔄 Sedang dikerjakan · ✅ Selesai
 | 11 | CRUDS Jadwal Donor dan pemeriksaan jeda | 2 | 5 | ✅ |
 | 12 | CRUDS Riwayat Donor dan transaksi stok | 3 | 6 | ✅ |
 | 13 | Unduh surat pengantar dengan hak akses | 1 | 6 | ✅ |
-| 14 | Pengujian endpoint dan perbaikan bug | 1 | 6 | ✅ (diuji melalui aplikasi Android) |
+| 14 | Pengujian endpoint dan perbaikan bug | 1 | 6 | ✅ (diuji melalui aplikasi Android, uji alur akhir di Minggu 8) |
 | 15 | README final: daftar endpoint dan cara menjalankan | 1 | 7 | ✅ |
